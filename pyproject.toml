@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "research-repo"
+version = "0.1.0"
+description = "CLI tool for bootstrapping research repositories from Copier templates"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "copier>=9.12.0",
+    "fire>=0.7.1",
+]
+
+[project.scripts]
+research-repo = "research_repo.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+research_repo = [
+    "templates/**/*",
+    "templates/**/.gitignore",
+    "templates/**/.gitkeep",
+]
