@@ -163,6 +163,13 @@ class ResearchRepoCLI:
     """Commands for creating and inspecting scaffold components."""
 
     @staticmethod
+    def _validate_component_id(label: str, selected_id: str, components: list) -> None:
+        valid_ids = {component.id for component in components}
+        if selected_id not in valid_ids:
+            available = ", ".join(sorted(valid_ids))
+            raise SystemExit(f"Error: unknown {label} '{selected_id}'. Available values: {available}")
+
+    @staticmethod
     def _print_components(components: Iterable) -> None:
         rows = list(components)
         labels = [
@@ -263,6 +270,8 @@ class ResearchRepoCLI:
             selected_workspace = self._prompt_component_choice(
                 "Workspace preset", presets, "research"
             )
+        else:
+            self._validate_component_id("workspace preset", selected_workspace, presets)
 
         selected_layout = code_layout
         if selected_layout is None:
@@ -276,6 +285,8 @@ class ResearchRepoCLI:
                 layouts,
                 default_code_layout_for_workspace(selected_workspace),
             )
+        else:
+            self._validate_component_id("code layout", selected_layout, layouts)
         selected_docs_template = docs_template
         if selected_docs_template is None:
             prompted = True
@@ -286,6 +297,8 @@ class ResearchRepoCLI:
             selected_docs_template = self._prompt_component_choice(
                 "Docs template", docs_templates, "standard"
             )
+        else:
+            self._validate_component_id("docs template", selected_docs_template, docs_templates)
 
         project = project_name
         if project is None:
@@ -323,6 +336,12 @@ class ResearchRepoCLI:
                     "hatchling",
                 )
         else:
+            if build_backend is not None:
+                print(
+                    "Error: --build-backend is only valid when --code-layout package is selected.",
+                    file=sys.stderr,
+                )
+                raise SystemExit(1)
             backend = ""
 
         if prompted:

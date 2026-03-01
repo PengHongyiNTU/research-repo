@@ -12,7 +12,7 @@ def build_next_steps(
     code_layout_id: str,
 ) -> list[str]:
     steps = [
-        f"cd {target_path.name}",
+        f"cd {target_path}",
         "uv sync",
     ]
     if notebooks_enabled:

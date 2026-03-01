@@ -117,6 +117,43 @@ class CLITests(unittest.TestCase):
         self.assertIn("research-repo init ./myproj", help_text)
         self.assertIn("--workspace-preset", help_text)
 
+    def test_init_rejects_invalid_workspace_before_prompting_for_more(self) -> None:
+        cli = ResearchRepoCLI()
+        with self.assertRaises(SystemExit) as exc:
+            with mock.patch("research_repo.cli._prompt_text") as prompt_text:
+                cli.init(
+                    target_path="./demo",
+                    workspace_preset="bad",
+                    project_name="demo",
+                    python_version="3.12",
+                    dry_run=True,
+                )
+
+        self.assertEqual(
+            str(exc.exception),
+            "Error: unknown workspace preset 'bad'. Available values: prototype, research",
+        )
+        prompt_text.assert_not_called()
+
+    def test_init_rejects_build_backend_for_script_layout(self) -> None:
+        cli = ResearchRepoCLI()
+        stderr = StringIO()
+        with self.assertRaises(SystemExit) as exc:
+            with contextlib.redirect_stderr(stderr):
+                cli.init(
+                    target_path="./demo",
+                    workspace_preset="prototype",
+                    code_layout="script",
+                    docs_template="none",
+                    build_backend="setuptools",
+                    project_name="demo",
+                    python_version="3.12",
+                    dry_run=True,
+                )
+
+        self.assertEqual(exc.exception.code, 1)
+        self.assertIn("--build-backend is only valid", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

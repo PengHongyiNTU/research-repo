@@ -123,7 +123,14 @@ def init_repo(
     docs_template_id = options.docs_template_id or "standard"
 
     python_version = normalize_python_version(options.python_version)
-    build_backend = normalize_build_backend(options.build_backend or "hatchling") if code_layout_id == "package" else None
+    if code_layout_id != "package" and str(options.build_backend).strip():
+        raise ValueError("--build-backend is only valid when --code-layout package is selected.")
+
+    build_backend = (
+        normalize_build_backend(options.build_backend or "hatchling")
+        if code_layout_id == "package"
+        else None
+    )
     project_name = options.project_name.strip() or target_path.name
     package_name = _package_name(project_name)
 

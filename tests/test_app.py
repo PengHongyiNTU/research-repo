@@ -145,8 +145,29 @@ class InitRepoTests(unittest.TestCase):
             self.assertTrue((target / "tests" / "test_smoke.py").exists())
             self.assertFalse((target / "data").exists())
             self.assertFalse((target / "docs").exists())
+            self.assertIn('"jupyter>=1.0.0"', pyproject_text)
+            self.assertIn('"ipykernel>=6.0.0"', pyproject_text)
             self.assertIn('build-backend = "setuptools.build_meta"', pyproject_text)
             self.assertEqual(result.build_backend, "setuptools")
+
+    def test_script_layout_puts_notebook_deps_in_default_dependencies(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "prototype-script-deps"
+            init_repo(
+                InitOptions(
+                    target_path=target,
+                    workspace_preset_id="prototype",
+                    code_layout_id="script",
+                    docs_template_id="none",
+                    project_name="prototype-script-deps",
+                    python_version="3.12",
+                )
+            )
+
+            pyproject_text = (target / "pyproject.toml").read_text(encoding="utf-8")
+            self.assertIn('"jupyter>=1.0.0"', pyproject_text)
+            self.assertIn('"ipykernel>=6.0.0"', pyproject_text)
+            self.assertNotIn("[dependency-groups]", pyproject_text)
 
     def test_invalid_build_backend_fails(self) -> None:
         with TemporaryDirectory() as tmpdir:
@@ -161,6 +182,22 @@ class InitRepoTests(unittest.TestCase):
                         project_name="invalid",
                         python_version="3.12",
                         build_backend="poetry",
+                    )
+                )
+
+    def test_build_backend_not_allowed_for_script_layout(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "invalid-script"
+            with self.assertRaises(ValueError):
+                init_repo(
+                    InitOptions(
+                        target_path=target,
+                        workspace_preset_id="prototype",
+                        code_layout_id="script",
+                        docs_template_id="none",
+                        project_name="invalid-script",
+                        python_version="3.12",
+                        build_backend="setuptools",
                     )
                 )
 
@@ -220,6 +257,23 @@ class InitRepoTests(unittest.TestCase):
             )
 
             self.assertFalse(target.exists())
+
+    def test_next_steps_use_full_target_path(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "full-path"
+            result = init_repo(
+                InitOptions(
+                    target_path=target,
+                    workspace_preset_id="prototype",
+                    code_layout_id="script",
+                    docs_template_id="none",
+                    project_name="full-path",
+                    python_version="3.12",
+                    dry_run=True,
+                )
+            )
+
+            self.assertEqual(result.next_steps[0], f"cd {target.resolve()}")
 
 
 if __name__ == "__main__":
