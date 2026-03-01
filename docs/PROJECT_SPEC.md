@@ -49,12 +49,12 @@ Options:
 - `src/<package_name>/`
 - package-capable `pyproject.toml`
 - tests skeleton
-- root `run.sh`
+- `scripts/run.sh`
 
 `script` layout includes:
 - `main.py`
 - minimal `pyproject.toml`
-- root `run.sh`
+- `scripts/run.sh`
 - no `src/` package assumptions
 
 ### 2.3 Docs template
@@ -161,13 +161,13 @@ Includes:
 - `pyproject.toml` with backend-specific build config
 - `src/<package_name>/`
 - `tests/test_smoke.py`
-- root `run.sh`
+- `scripts/run.sh`
 
 ### Code layout: `script`
 Includes:
 - `pyproject.toml`
 - `main.py`
-- root `run.sh`
+- `scripts/run.sh`
 
 ### Docs template: `standard`
 Includes:

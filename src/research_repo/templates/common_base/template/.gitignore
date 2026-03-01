@@ -6,9 +6,11 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Generated research outputs
+data/*
 artifacts/figures/*
 artifacts/tables/*
 experiments/*
-!artifacts/figures/.gitkeep
-!artifacts/tables/.gitkeep
-!experiments/.gitkeep
+!artifacts/figures/README.md
+!artifacts/tables/README.md
+!experiments/README.md
+!data/README.md

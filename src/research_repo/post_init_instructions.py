@@ -19,7 +19,7 @@ def build_next_steps(
         steps.append(
             f"uv run python -m ipykernel install --user --name {project_name.replace(' ', '-').lower()}"
         )
-    steps.append("./run.sh")
+    steps.append("./scripts/run.sh")
     if code_layout_id == "package":
         steps.append("uv run pytest")
     return steps

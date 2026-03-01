@@ -58,8 +58,10 @@ class InitRepoTests(unittest.TestCase):
             self.assertTrue((target / "experiments").exists())
             self.assertTrue((target / "docs" / "specs").exists())
             self.assertTrue((target / "notebooks").exists())
-            self.assertTrue((target / "run.sh").exists())
-            self.assertTrue(os.access(target / "run.sh", os.X_OK))
+            self.assertTrue((target / "scripts" / "run.sh").exists())
+            self.assertTrue(os.access(target / "scripts" / "run.sh", os.X_OK))
+            self.assertTrue((target / "data" / "README.md").exists())
+            self.assertTrue((target / "experiments" / "README.md").exists())
             self.assertEqual(result.code_layout_id, "package")
             self.assertIn("uv run pytest", result.next_steps)
 
@@ -84,7 +86,7 @@ class InitRepoTests(unittest.TestCase):
             self.assertFalse((target / "tests").exists())
             self.assertFalse((target / "docs").exists())
             self.assertNotIn("uv run pytest", result.next_steps)
-            self.assertIn("./run.sh", result.next_steps)
+            self.assertIn("./scripts/run.sh", result.next_steps)
 
     def test_prototype_script_standard_combination(self) -> None:
         with TemporaryDirectory() as tmpdir:
@@ -102,6 +104,7 @@ class InitRepoTests(unittest.TestCase):
 
             self.assertTrue((target / "main.py").exists())
             self.assertTrue((target / "notebooks").exists())
+            self.assertTrue((target / "scripts" / "run.sh").exists())
             self.assertTrue((target / "docs" / "prompts").exists())
             self.assertFalse((target / "data").exists())
             self.assertFalse((target / "src").exists())

@@ -51,7 +51,7 @@ def _code_layouts() -> dict[str, ComponentInfo]:
     )
     script = ComponentInfo(
         id="script",
-        description="Single-file Python script layout with main.py and a simple run.sh.",
+        description="Single-file Python script layout with main.py and scripts/run.sh.",
         local_path=root / "layout_script",
         version="v0.2",
         default=False,
