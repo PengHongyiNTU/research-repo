@@ -9,6 +9,7 @@ import re
 from .errors import TargetPathError, TemplateSourceError
 
 PYTHON_VERSION_RE = re.compile(r"^\d+\.\d+(?:\.\d+)?$")
+SUPPORTED_BUILD_BACKENDS = {"hatchling", "setuptools"}
 
 
 def normalize_python_version(value: object) -> str:
@@ -45,3 +46,11 @@ def validate_template_source(source: str) -> str:
     raise TemplateSourceError(
         "Template source must be a Git URL (https://, ssh://, git://, file://) or git@..."
     )
+
+
+def normalize_build_backend(value: object) -> str:
+    candidate = str(value).strip().lower()
+    if candidate not in SUPPORTED_BUILD_BACKENDS:
+        allowed = ", ".join(sorted(SUPPORTED_BUILD_BACKENDS))
+        raise ValueError(f"Invalid build backend '{value}'. Expected one of: {allowed}.")
+    return candidate

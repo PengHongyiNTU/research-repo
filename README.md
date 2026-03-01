@@ -1,47 +1,38 @@
 # Research Repo
 
-`research-repo` is a lightweight CLI for bootstrapping research repositories from opinionated Copier templates.
+`research-repo` is a lightweight CLI for bootstrapping research and prototype repositories from reusable scaffold components.
 
-It narrows Copier to a research-focused workflow: predictable structure, minimal setup, optional notebooks, and a vibe-coding docs layout.
+It provides a small product-layer on top of `Copier` and `uv`: choose a workspace preset, choose a code layout, optionally add a docs overlay, and generate a usable repo quickly.
 
-## Why this exists
+## Scaffold model
 
-Starting a new research repo usually means repeating the same setup:
-- base Python package structure (`src/`, `tests/`)
-- notebook setup and environment pinning
-- docs folders for specs/prompts/notes/decisions
-- baseline `pyproject.toml` for test/lint tooling
+The generated repo is defined by three independent choices:
+- workspace preset: `research` or `prototype`
+- code layout: `package` or `script`
+- docs template: `standard`, `vibe`, or `none`
 
-`research-repo` turns that into a single command with sane defaults.
-
-## Install and run
-
-```bash
-uvx --from research-repo research-repo list-templates
-uvx --from research-repo research-repo init myproj --template research
-```
-
-Then:
-
-```bash
-cd myproj
-uv sync
-uv run pytest
-```
+This keeps repo structure, Python packaging, and workflow docs independent.
 
 ## CLI
 
+Product shape:
+- `research-repo` with no args launches the interactive prompt flow
+- `research-repo init` remains the explicit command form
+- `research-repo list-workspace-presets`
+- `research-repo list-code-layouts`
+- `research-repo list-docs-templates`
+
+Compatibility aliases may be kept where useful:
 - `research-repo list-templates`
-- `research-repo init <target_path> [--template research] [--template-source <git_url>] [--force] [--dry-run]`
+- `research-repo list-vibe-docs-templates`
 
-### `init` prompts
+## Implementation status
 
-`init` will prompt (or use defaults) for:
-- project name
-- python version (default `3.12`)
-- author
-- include notebooks
-- include vibe docs
+- command frontend: argparse-based subcommands with improved help text
+- interactive frontend: prompt-driven CLI flow on `research-repo` with defaults, arrow-key selection for enumerated choices, and confirmation before generation
+- rendering layer: `Copier`
+- environment workflow: standard project-local `uv`
+- prompt implementation: `questionary` for arrow-key selection and `pyfiglet` for the startup logo
 
 ## Specification
 

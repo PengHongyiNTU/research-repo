@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -7,59 +8,164 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from research_repo.app import InitOptions, get_templates, init_repo
+from research_repo.app import (
+    InitOptions,
+    get_code_layout_catalog,
+    get_docs_template_catalog,
+    get_workspace_presets,
+    init_repo,
+)
 
 
 class InitRepoTests(unittest.TestCase):
-    def test_list_templates_contains_research(self) -> None:
-        templates = get_templates()
-        template_ids = [template.id for template in templates]
-        self.assertIn("research", template_ids)
+    def test_list_workspace_presets_contains_expected_items(self) -> None:
+        preset_ids = [preset.id for preset in get_workspace_presets()]
+        self.assertIn("research", preset_ids)
+        self.assertIn("prototype", preset_ids)
 
-    def test_init_generates_project_defaults(self) -> None:
+    def test_list_code_layouts_contains_expected_items(self) -> None:
+        layout_ids = [layout.id for layout in get_code_layout_catalog()]
+        self.assertIn("package", layout_ids)
+        self.assertIn("script", layout_ids)
+
+    def test_list_docs_templates_contains_expected_items(self) -> None:
+        template_ids = [template.id for template in get_docs_template_catalog()]
+        self.assertIn("standard", template_ids)
+        self.assertIn("none", template_ids)
+        self.assertIn("vibe", template_ids)
+
+    def test_research_package_standard_combination(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "demo-project"
+            target = Path(tmpdir) / "research-package"
             result = init_repo(
                 InitOptions(
                     target_path=target,
-                    template_id="research",
-                    project_name="demo-project",
+                    workspace_preset_id="research",
+                    code_layout_id="package",
+                    docs_template_id="standard",
+                    project_name="research-package",
                     python_version="3.12",
-                    author_name="tester",
-                    include_notebooks=True,
-                    include_vibe_docs=True,
+                    build_backend="hatchling",
                 )
             )
 
-            self.assertTrue((target / "pyproject.toml").exists())
-            self.assertTrue((target / ".python-version").exists())
-            self.assertTrue((target / "src" / "demo_project" / "__init__.py").exists())
+            self.assertTrue((target / "src" / "research_package" / "__init__.py").exists())
+            self.assertTrue((target / "tests" / "test_smoke.py").exists())
+            self.assertTrue((target / "data").exists())
+            self.assertTrue((target / "scripts").exists())
+            self.assertTrue((target / "configs" / "config.yaml").exists())
+            self.assertTrue((target / "artifacts" / "figures").exists())
+            self.assertTrue((target / "experiments").exists())
             self.assertTrue((target / "docs" / "specs").exists())
             self.assertTrue((target / "notebooks").exists())
-            self.assertIn("uv sync", result.next_steps)
+            self.assertTrue((target / "run.sh").exists())
+            self.assertTrue(os.access(target / "run.sh", os.X_OK))
+            self.assertEqual(result.code_layout_id, "package")
+            self.assertIn("uv run pytest", result.next_steps)
 
-    def test_init_without_notebooks_removes_notebook_dir(self) -> None:
+    def test_research_script_none_combination(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "demo-no-notebooks"
+            target = Path(tmpdir) / "research-script"
+            result = init_repo(
+                InitOptions(
+                    target_path=target,
+                    workspace_preset_id="research",
+                    code_layout_id="script",
+                    docs_template_id="none",
+                    project_name="research-script",
+                    python_version="3.12",
+                )
+            )
+
+            self.assertTrue((target / "main.py").exists())
+            self.assertTrue((target / "data").exists())
+            self.assertTrue((target / "configs" / "config.yaml").exists())
+            self.assertFalse((target / "src").exists())
+            self.assertFalse((target / "tests").exists())
+            self.assertFalse((target / "docs").exists())
+            self.assertNotIn("uv run pytest", result.next_steps)
+            self.assertIn("./run.sh", result.next_steps)
+
+    def test_prototype_script_standard_combination(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "prototype-script"
             init_repo(
                 InitOptions(
                     target_path=target,
-                    template_id="research",
-                    project_name="demo-no-notebooks",
+                    workspace_preset_id="prototype",
+                    code_layout_id="script",
+                    docs_template_id="standard",
+                    project_name="prototype-script",
                     python_version="3.12",
-                    author_name="tester",
-                    include_notebooks=False,
-                    include_vibe_docs=True,
                 )
             )
 
-            self.assertFalse((target / "notebooks").exists())
-            pyproject_text = (target / "pyproject.toml").read_text(encoding="utf-8")
-            self.assertNotIn("jupyter", pyproject_text)
-            self.assertNotIn("ipykernel", pyproject_text)
+            self.assertTrue((target / "main.py").exists())
+            self.assertTrue((target / "notebooks").exists())
+            self.assertTrue((target / "docs" / "prompts").exists())
+            self.assertFalse((target / "data").exists())
+            self.assertFalse((target / "src").exists())
 
-    def test_template_source_override_uses_remote_source(self) -> None:
-        captured: dict[str, object] = {}
+    def test_prototype_script_vibe_combination_uses_vibe_docs(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "prototype-vibe"
+            init_repo(
+                InitOptions(
+                    target_path=target,
+                    workspace_preset_id="prototype",
+                    code_layout_id="script",
+                    docs_template_id="vibe",
+                    project_name="prototype-vibe",
+                    python_version="3.12",
+                )
+            )
+
+            prompts_text = (target / "docs" / "prompts" / "README.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("target files", prompts_text)
+
+    def test_prototype_package_none_combination(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "prototype-package"
+            result = init_repo(
+                InitOptions(
+                    target_path=target,
+                    workspace_preset_id="prototype",
+                    code_layout_id="package",
+                    docs_template_id="none",
+                    project_name="prototype-package",
+                    python_version="3.12",
+                    build_backend="setuptools",
+                )
+            )
+
+            pyproject_text = (target / "pyproject.toml").read_text(encoding="utf-8")
+            self.assertTrue((target / "src" / "prototype_package" / "hello.py").exists())
+            self.assertTrue((target / "tests" / "test_smoke.py").exists())
+            self.assertFalse((target / "data").exists())
+            self.assertFalse((target / "docs").exists())
+            self.assertIn('build-backend = "setuptools.build_meta"', pyproject_text)
+            self.assertEqual(result.build_backend, "setuptools")
+
+    def test_invalid_build_backend_fails(self) -> None:
+        with TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "invalid"
+            with self.assertRaises(ValueError):
+                init_repo(
+                    InitOptions(
+                        target_path=target,
+                        workspace_preset_id="research",
+                        code_layout_id="package",
+                        docs_template_id="standard",
+                        project_name="invalid",
+                        python_version="3.12",
+                        build_backend="poetry",
+                    )
+                )
+
+    def test_template_source_override_uses_remote_workspace_source(self) -> None:
+        calls: list[dict[str, object]] = []
 
         def fake_runner(
             source: str,
@@ -68,50 +174,35 @@ class InitRepoTests(unittest.TestCase):
             overwrite: bool,
             dry_run: bool,
         ) -> None:
-            captured["source"] = source
-            captured["destination"] = destination
-            captured["data"] = data
-            captured["overwrite"] = overwrite
-            captured["dry_run"] = dry_run
+            calls.append(
+                {
+                    "source": source,
+                    "destination": destination,
+                    "data": data,
+                    "overwrite": overwrite,
+                    "dry_run": dry_run,
+                }
+            )
 
         with TemporaryDirectory() as tmpdir:
             target = Path(tmpdir) / "remote"
             init_repo(
                 InitOptions(
                     target_path=target,
-                    template_id="research",
-                    template_source="https://github.com/example/research-template.git",
+                    workspace_preset_id="research",
+                    code_layout_id="script",
+                    docs_template_id="none",
+                    template_source="https://github.com/example/workspace-template.git",
                     project_name="remote",
                     python_version="3.12",
-                    author_name="tester",
-                    include_notebooks=True,
-                    include_vibe_docs=True,
                     dry_run=True,
                 ),
                 copy_runner=fake_runner,
             )
 
-        self.assertEqual(
-            captured.get("source"),
-            "https://github.com/example/research-template.git",
-        )
-
-    def test_init_without_vibe_docs_removes_docs_tree(self) -> None:
-        with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "demo-no-vibe"
-            init_repo(
-                InitOptions(
-                    target_path=target,
-                    template_id="research",
-                    project_name="demo-no-vibe",
-                    python_version="3.12",
-                    author_name="tester",
-                    include_notebooks=True,
-                    include_vibe_docs=False,
-                )
-            )
-
-            self.assertFalse((target / "docs").exists())
+        sources = [call["source"] for call in calls]
+        self.assertIn("https://github.com/example/workspace-template.git", sources)
+        self.assertEqual(len(calls), 3)
 
     def test_dry_run_does_not_create_project_directory(self) -> None:
         with TemporaryDirectory() as tmpdir:
@@ -119,12 +210,11 @@ class InitRepoTests(unittest.TestCase):
             init_repo(
                 InitOptions(
                     target_path=target,
-                    template_id="research",
+                    workspace_preset_id="prototype",
+                    code_layout_id="script",
+                    docs_template_id="none",
                     project_name="dry-run",
                     python_version="3.12",
-                    author_name="tester",
-                    include_notebooks=True,
-                    include_vibe_docs=True,
                     dry_run=True,
                 )
             )

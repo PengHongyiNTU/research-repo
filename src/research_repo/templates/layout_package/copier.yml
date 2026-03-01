@@ -1,0 +1,23 @@
+_subdirectory: template
+
+project_name:
+  type: str
+  help: Project name
+
+package_name:
+  type: str
+  default: "{{ project_name | lower | replace('-', '_') | replace(' ', '_') }}"
+  help: Python package name
+
+python_version:
+  type: str
+  default: "3.12"
+  help: Python version
+
+build_backend:
+  type: str
+  default: hatchling
+  choices:
+    - hatchling
+    - setuptools
+  help: Python build backend

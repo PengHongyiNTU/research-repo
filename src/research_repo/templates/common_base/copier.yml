@@ -1,0 +1,25 @@
+_subdirectory: template
+
+project_name:
+  type: str
+  help: Project name
+
+python_version:
+  type: str
+  default: "3.12"
+  help: Python version to pin in .python-version
+
+workspace_preset:
+  type: str
+  default: research
+  help: Selected workspace preset
+
+code_layout:
+  type: str
+  default: package
+  help: Selected code layout
+
+docs_template:
+  type: str
+  default: standard
+  help: Selected docs template

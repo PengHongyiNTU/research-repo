@@ -4,28 +4,41 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from shutil import rmtree
 import re
 from typing import Callable
 
 from .copier_runner import run_template
 from .post_init_instructions import build_next_steps
-from .templates.catalog import TemplateInfo, get_template, list_templates
-from .validation import normalize_python_version, validate_target_path, validate_template_source
+from .templates.catalog import (
+    ComponentInfo,
+    get_code_layout,
+    get_common_base,
+    get_docs_template,
+    get_workspace_preset,
+    list_code_layouts,
+    list_docs_templates,
+    list_workspace_presets,
+)
+from .validation import (
+    normalize_build_backend,
+    normalize_python_version,
+    validate_target_path,
+    validate_template_source,
+)
 
 
 @dataclass(frozen=True)
 class InitOptions:
     target_path: Path
-    template_id: str = "research"
+    workspace_preset_id: str = "research"
+    code_layout_id: str = ""
+    docs_template_id: str = "standard"
     template_source: str | None = None
     force: bool = False
     dry_run: bool = False
     project_name: str = ""
     python_version: str = "3.12"
-    author_name: str = ""
-    include_notebooks: bool = True
-    include_vibe_docs: bool = True
+    build_backend: str = ""
 
 
 @dataclass(frozen=True)
@@ -33,8 +46,11 @@ class InitResult:
     target_path: Path
     project_name: str
     python_version: str
-    notebooks_enabled: bool
-    template_source: str
+    workspace_preset_id: str
+    code_layout_id: str
+    docs_template_id: str
+    build_backend: str | None
+    template_source: str | None
     next_steps: list[str]
 
 
@@ -44,38 +60,44 @@ def _package_name(project_name: str) -> str:
     return normalized or "research_project"
 
 
-def _cleanup_optional_dirs(target_path: Path, include_notebooks: bool, include_vibe_docs: bool) -> None:
-    if not include_notebooks:
-        notebooks = target_path / "notebooks"
-        if notebooks.exists():
-            rmtree(notebooks)
-
-    if not include_vibe_docs:
-        vibe_dirs = [
-            target_path / "docs" / "specs",
-            target_path / "docs" / "prompts",
-            target_path / "docs" / "notes",
-            target_path / "docs" / "decisions",
-        ]
-        for vibe_dir in vibe_dirs:
-            if vibe_dir.exists():
-                rmtree(vibe_dir)
-
-        docs_dir = target_path / "docs"
-        if docs_dir.exists() and not any(docs_dir.iterdir()):
-            docs_dir.rmdir()
+def default_code_layout_for_workspace(workspace_preset_id: str) -> str:
+    return "package" if workspace_preset_id == "research" else "script"
 
 
-def resolve_template(template_id: str, template_source: str | None) -> tuple[str, TemplateInfo | None]:
+def _render_component(
+    component: ComponentInfo | None,
+    target_path: Path,
+    data: dict[str, object],
+    *,
+    force: bool,
+    dry_run: bool,
+    runner: Callable[[str, Path, dict, bool, bool], None],
+) -> None:
+    if component is None or component.local_path is None:
+        return
+    runner(str(component.local_path), target_path, data, force, dry_run)
+
+
+def resolve_workspace_preset(
+    workspace_preset_id: str,
+    template_source: str | None,
+) -> tuple[str | None, ComponentInfo | None]:
     if template_source:
         return validate_template_source(template_source), None
+    preset = get_workspace_preset(workspace_preset_id)
+    return str(preset.local_path) if preset.local_path else None, preset
 
-    template = get_template(template_id)
-    return str(template.local_path), template
+
+def get_workspace_presets() -> list[ComponentInfo]:
+    return list_workspace_presets()
 
 
-def get_templates() -> list[TemplateInfo]:
-    return list_templates()
+def get_code_layout_catalog() -> list[ComponentInfo]:
+    return list_code_layouts()
+
+
+def get_docs_template_catalog() -> list[ComponentInfo]:
+    return list_docs_templates()
 
 
 def init_repo(
@@ -83,46 +105,97 @@ def init_repo(
     *,
     copy_runner: Callable[[str, Path, dict, bool, bool], None] | None = None,
 ) -> InitResult:
-    runner = copy_runner or (lambda source, destination, data, overwrite, dry_run: run_template(
-        source,
-        destination,
-        data,
-        overwrite=overwrite,
-        dry_run=dry_run,
-    ))
+    runner = copy_runner or (
+        lambda source, destination, data, overwrite, dry_run: run_template(
+            source,
+            destination,
+            data,
+            overwrite=overwrite,
+            dry_run=dry_run,
+        )
+    )
 
     target_path = options.target_path.expanduser().resolve()
     validate_target_path(target_path, options.force)
 
-    source, _template_info = resolve_template(options.template_id, options.template_source)
+    workspace_preset_id = options.workspace_preset_id
+    code_layout_id = options.code_layout_id or default_code_layout_for_workspace(workspace_preset_id)
+    docs_template_id = options.docs_template_id or "standard"
+
     python_version = normalize_python_version(options.python_version)
+    build_backend = normalize_build_backend(options.build_backend or "hatchling") if code_layout_id == "package" else None
     project_name = options.project_name.strip() or target_path.name
     package_name = _package_name(project_name)
+
+    workspace_source, workspace_preset = resolve_workspace_preset(
+        workspace_preset_id, options.template_source
+    )
+    code_layout = get_code_layout(code_layout_id)
+    docs_template = get_docs_template(docs_template_id)
+    common_base = get_common_base()
 
     data = {
         "project_name": project_name,
         "package_name": package_name,
         "python_version": python_version,
-        "author_name": options.author_name,
-        "include_notebooks": options.include_notebooks,
-        "include_vibe_docs": options.include_vibe_docs,
+        "build_backend": build_backend or "",
+        "workspace_preset": workspace_preset_id,
+        "code_layout": code_layout_id,
+        "docs_template": docs_template_id,
     }
 
-    runner(source, target_path, data, options.force, options.dry_run)
+    _render_component(
+        common_base,
+        target_path,
+        data,
+        force=options.force,
+        dry_run=options.dry_run,
+        runner=runner,
+    )
 
-    if not options.dry_run:
-        _cleanup_optional_dirs(target_path, options.include_notebooks, options.include_vibe_docs)
+    if workspace_source:
+        runner(workspace_source, target_path, data, options.force, options.dry_run)
+    else:
+        _render_component(
+            workspace_preset,
+            target_path,
+            data,
+            force=options.force,
+            dry_run=options.dry_run,
+            runner=runner,
+        )
+
+    _render_component(
+        code_layout,
+        target_path,
+        data,
+        force=options.force,
+        dry_run=options.dry_run,
+        runner=runner,
+    )
+    _render_component(
+        docs_template,
+        target_path,
+        {"project_name": project_name},
+        force=options.force,
+        dry_run=options.dry_run,
+        runner=runner,
+    )
 
     next_steps = build_next_steps(
         target_path=target_path,
         project_name=project_name,
-        notebooks_enabled=options.include_notebooks,
+        notebooks_enabled=True,
+        code_layout_id=code_layout_id,
     )
     return InitResult(
         target_path=target_path,
         project_name=project_name,
         python_version=python_version,
-        notebooks_enabled=options.include_notebooks,
-        template_source=source,
+        workspace_preset_id=workspace_preset_id,
+        code_layout_id=code_layout_id,
+        docs_template_id=docs_template_id,
+        build_backend=build_backend,
+        template_source=workspace_source,
         next_steps=next_steps,
     )

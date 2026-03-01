@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "research-repo"
 version = "0.1.0"
-description = "CLI tool for bootstrapping research repositories from Copier templates"
+description = "CLI tool for bootstrapping research repositories from scaffold components"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "copier>=9.12.0",
-    "fire>=0.7.1",
+    "pyfiglet>=1.0.2",
+    "questionary>=2.0.1",
 ]
 
 [project.scripts]

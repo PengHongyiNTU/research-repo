@@ -1,153 +1,252 @@
-# research-repo Project Spec (v0.1)
+# research-repo Project Spec
 
-Status: Approved for implementation
+Status: Implemented scaffold core; prompt-driven CLI UX is the target interaction model
 
-## 1. Problem and goals
+## 1. Summary
 
-`research-repo` provides a fast, consistent way to bootstrap Python research repos with conventions that support modern spec-driven and vibe-coding workflows.
+`research-repo` is a small orchestration CLI for bootstrapping Python research and prototype repositories.
 
-Goals:
-- generate a working research project skeleton from a single CLI command
-- prompt for key project choices (python version, notebooks, vibe docs)
-- keep defaults reproducible and low-friction
-- expose a minimal, stable CLI surface in v0.1
+It owns:
+- user-facing CLI and prompts
+- selection of workspace preset, code layout, and docs template
+- rendering of the selected components into a target directory
 
-Non-goals (v0.1):
-- project lifecycle commands (`update`, `sync`, migrations)
-- automatic environment bootstrap with side effects
-- advanced plugin ecosystems
+It does not try to replace:
+- `uv` for environment management
+- `Copier` for template rendering
 
-## 2. Scope
+## 2. Product model
 
-In scope:
-- `list-templates`
-- `init`
-- bundled template `research`
-- optional template source override via Git URL
-- post-init next-step instructions (printed, not executed)
+The repository scaffold is defined by three independent choices.
 
-Out of scope:
-- update existing generated projects
-- remote template trust/sandbox policy beyond Copier defaults
-- strict typing/CI scaffolding presets
+### 2.1 Workspace preset
+Controls the non-code workspace structure.
 
-## 3. User experience
+Bundled presets:
+- `research`
+- `prototype`
 
-### Commands
+`research` preset includes:
+- `data/`
+- `experiments/`
+- `scripts/`
+- `configs/`
+- `artifacts/figures/`
+- `artifacts/tables/`
+- `notebooks/`
 
-- `research-repo list-templates`
-- `research-repo init <target_path> [--template research] [--template-source <git_url>] [--force] [--dry-run]`
+`prototype` preset includes:
+- no extra research folders beyond the common base
 
-### Behavior
+### 2.2 Code layout
+Controls how Python code is organized.
 
-- `list-templates` prints bundled template ids and descriptions.
-- `init` validates target path + options, renders template, prints next steps.
-- defaults are interactive in TTY; in non-interactive runs defaults are auto-selected.
+Options:
+- `package`
+- `script`
 
-### Exit behavior
+`package` layout includes:
+- `src/<package_name>/`
+- package-capable `pyproject.toml`
+- tests skeleton
+- root `run.sh`
 
-- success returns exit code `0`
-- validation/generation failures return exit code `1` with actionable error text
+`script` layout includes:
+- `main.py`
+- minimal `pyproject.toml`
+- root `run.sh`
+- no `src/` package assumptions
 
-## 4. Template prompts
+### 2.3 Docs template
+Controls workflow/spec docs overlay.
 
-Core prompts:
-- `project_name`
-- `package_name` (derived default)
-- `python_version` (default `3.12`)
-- `author_name`
-- `include_notebooks` (default `true`)
-- `include_vibe_docs` (default `true`)
+Bundled options:
+- `none`
+- `standard`
+- `vibe`
 
-## 5. Generated project layout
-
-Default scaffold:
-- `src/<package_name>/__init__.py`
-- `tests/test_smoke.py`
-- `README.md`
-- `.python-version`
-- `.gitignore`
-- `pyproject.toml`
-
-Conditional/optional areas:
-- `notebooks/` (removed when notebooks disabled)
+`standard` includes:
 - `docs/specs/`
 - `docs/prompts/`
 - `docs/notes/`
 - `docs/decisions/`
-  - docs tree is removed when vibe docs are disabled
 
-## 6. Generated pyproject baseline
+`vibe` includes the same folders with more prompt-first, iteration-oriented guidance.
 
-Generated `pyproject.toml` includes:
-- project metadata
-- `requires-python` pinned from prompt
-- dev dependency group baseline:
-  - always: `pytest`, `ruff`
-  - optional: `jupyter`, `ipykernel` (when notebooks enabled)
-- minimal tool settings:
-  - pytest `testpaths`
-  - ruff line length and target version
+## 3. CLI UX
 
-## 7. Architecture
+### 3.1 Commands
+
+Implemented command behavior:
+- `research-repo` with no arguments launches the interactive prompt flow
+- `research-repo init` runs the explicit command form
+- `research-repo list-workspace-presets`
+- `research-repo list-code-layouts`
+- `research-repo list-docs-templates`
+
+Compatibility aliases:
+- `research-repo list-templates`
+- `research-repo list-vibe-docs-templates`
+
+### 3.2 Prompt flow for `init`
+
+Prompt order:
+1. `workspace_preset` (`research` default)
+2. `code_layout` (default derived from workspace preset)
+3. `docs_template` (`standard` default through yes/no + template selection)
+4. `project_name`
+5. `python_version` (default `3.12`)
+6. `build_backend` only when `code_layout=package`
+   - `hatchling` default
+   - `setuptools` optional
+
+### 3.3 Interactive prompt behavior
+
+When `research-repo` is run with no arguments, it should:
+1. render a branded welcome/header
+2. prompt for missing values step by step
+3. show defaults clearly so Enter accepts the recommended value
+4. use arrow-key selection prompts for enumerated choices where possible
+5. show a short summary before generation
+5. call the same underlying app orchestration used by subcommands
+
+If values are already provided through flags, the CLI should skip those prompts.
+If the process is non-interactive and required values are missing, the CLI should fail clearly instead of trying to prompt.
+
+### 3.4 Non-interactive flags
+
+`init` should accept:
+- `--workspace-preset`
+- `--code-layout`
+- `--docs-template`
+- `--python-version`
+- `--build-backend`
+- `--template-source`
+- plus compatibility aliases for older flag names
+
+## 4. Rendering architecture
+
+The implementation is component-based.
+
+Render order:
+1. common base component
+2. workspace preset component
+3. code layout component
+4. docs template component
+
+This avoids a matrix explosion of full templates and keeps fast-changing docs conventions isolated.
+
+## 5. Implemented components
+
+### Common base
+Includes:
+- `README.md`
+- `.python-version`
+- `.gitignore`
+- `notebooks/`
+
+### Workspace preset: `research`
+Includes:
+- `data/`
+- `scripts/`
+- `configs/config.yaml`
+- `artifacts/`
+- `experiments/`
+
+### Workspace preset: `prototype`
+Includes no extra folders beyond the common base.
+
+### Code layout: `package`
+Includes:
+- `pyproject.toml` with backend-specific build config
+- `src/<package_name>/`
+- `tests/test_smoke.py`
+- root `run.sh`
+
+### Code layout: `script`
+Includes:
+- `pyproject.toml`
+- `main.py`
+- root `run.sh`
+
+### Docs template: `standard`
+Includes:
+- `docs/specs/`
+- `docs/prompts/`
+- `docs/notes/`
+- `docs/decisions/`
+
+## 6. Internal architecture
 
 Modules:
-- `research_repo/cli.py`: Fire-based command interface + prompting
-- `research_repo/app.py`: use-case orchestration
-- `research_repo/templates/catalog.py`: template metadata and lookup
-- `research_repo/validation.py`: option/path/source validation
-- `research_repo/copier_runner.py`: Copier adapter
-- `research_repo/post_init_instructions.py`: deterministic next-step commands
-- `research_repo/errors.py`: typed user-facing errors
+- `research_repo/cli.py`: command entrypoint and subcommand wiring
+- `research_repo/app.py`: shared backend orchestration for component selection and render order
+- `research_repo/templates/catalog.py`: catalogs for workspace presets, code layouts, and docs templates
+- `research_repo/copier_runner.py`: thin wrapper around Copier
+- `research_repo/validation.py`: option/path validation
+- `research_repo/post_init_instructions.py`: next-step output based on code layout
+- `research_repo/errors.py`: typed user-facing failures
 
-Control flow for `init`:
-1. Parse CLI args/prompts into `InitOptions`
-2. Validate target path and options
-3. Resolve template source (bundled or Git override)
-4. Render via Copier
-5. Apply optional directory cleanup for disabled features
-6. Print deterministic next-step commands
+Frontend architecture:
+- parser/subcommands: argparse-based command frontend
+- interactive UX: prompt-driven CLI flow
+- command help/output: structured command docs and polished help text
 
-## 8. Error model
+Possible future change:
+- improve the prompt presentation and styling further if the current terminal prompts become too limited
 
-Typed domain errors:
-- `InvalidTemplateError`
-- `TargetPathError`
-- `TemplateSourceError`
-- `CopierExecutionError`
+Design rule:
+- the interactive prompt flow and explicit CLI subcommands must both call the same app-layer functions
+- CLI interaction and explicit CLI commands are both frontends; `app.py` and related services are the backend
 
-CLI maps these to user-readable output and exit code `1`.
+## 7. Acceptance criteria
 
-## 9. Testing strategy
+The refactor is accepted when:
+- users can independently choose workspace preset, code layout, and docs template
+- `package` layouts generate `src/`-based importable projects
+- `script` layouts generate `main.py`-based projects without package assumptions
+- `research` preset includes the research workspace folders regardless of code layout
+- `prototype` preset stays minimal regardless of code layout
+- docs templates can be listed and omitted independently
+- CLI listing commands clearly show available options and defaults
 
-Unit/integration coverage targets:
-- template catalog includes default `research`
-- `init` default generation creates expected files/folders
-- notebooks disabled removes `notebooks/` and notebook deps from `pyproject.toml`
-- template-source override uses provided Git source
-- dry-run does not create project directory
-- CLI `list-templates` prints expected default template label
+## 8. Testing strategy
 
-## 10. Acceptance criteria
+Covered combinations:
+- `research + package + standard`
+- `research + script + none`
+- `prototype + script + standard`
+- `prototype + package + none`
 
-v0.1 is accepted when:
-- users can run `research-repo init myproj` and get a valid scaffold
-- generated structure reflects notebook/vibe toggles
-- pyproject baseline is reproducible and aligned with prompts
-- failure modes are deterministic and actionable
-- tests cover the core flow and pass locally
+Also covered:
+- listing workspace presets
+- listing code layouts
+- listing docs templates
+- package layout backend selection (`hatchling`, `setuptools`)
+- post-init next-step output
+- dry-run behavior
+- workspace template-source override routing
 
-## 11. Assumptions and defaults
+Planned additional coverage:
+- no-args interactive prompt routing
+- prompt-default behavior
+- confirmation summary rendering
+- CLI help coverage for primary commands
 
-- Fire is retained for CLI parsing in v0.1
-- Copier is the rendering backend
-- bundled template id `research` is the default
-- init does not auto-run `uv sync` or kernel registration; it prints next steps
-- lifecycle/update workflows are deferred to future versions
+## 9. Defaults
 
-## 12. Future work (v0.2+)
+Defaults:
+- workspace preset: `research`
+- code layout: `package` for `research`, `script` for `prototype`
+- docs template: `standard`
+- build backend: `hatchling`
+- Python version: `3.12`
 
-- `doctor` command for local environment checks
-- update/regenerate command for existing projects
-- optional strict lint/type/CI presets
-- safer policy for remote template execution
+## 10. Out of scope
+
+Still out of scope:
+- shared/existing env management
+- global env registry
+- CUDA/Torch-specific shared env handling
+- CI generation
+- project update/migration commands

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Generated research outputs
+artifacts/figures/*
+artifacts/tables/*
+experiments/*
+!artifacts/figures/.gitkeep
+!artifacts/tables/.gitkeep
+!experiments/.gitkeep
