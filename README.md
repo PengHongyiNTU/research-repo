@@ -15,13 +15,13 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Install `research-repo` from GitHub as a tool:
 
 ```bash
-uv tool install git+https://github.com/<owner>/<repo>.git
+uv tool install git+https://github.com/PengHongyiNTU/research-repo.git
 ```
 
 Run it without installing:
 
 ```bash
-uvx --from git+https://github.com/<owner>/<repo>.git research-repo
+uvx --from git+https://github.com/PengHongyiNTU/research-repo.git research-repo
 ```
 
 For local development from a checkout:
