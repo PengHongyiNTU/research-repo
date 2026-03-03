@@ -49,14 +49,14 @@ def _code_layouts() -> dict[str, ComponentInfo]:
         version="v0.2",
         default=True,
     )
-    script = ComponentInfo(
-        id="script",
-        description="Single-file Python script layout with main.py and scripts/run.sh.",
-        local_path=root / "layout_script",
+    flat = ComponentInfo(
+        id="flat",
+        description="Flat Python layout with root main.py and scripts/run.sh.",
+        local_path=root / "layout_flat",
         version="v0.2",
         default=False,
     )
-    return {package.id: package, script.id: script}
+    return {package.id: package, flat.id: flat}
 
 
 def _docs_templates() -> dict[str, ComponentInfo]:

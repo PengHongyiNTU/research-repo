@@ -35,7 +35,7 @@ uv run research-repo --help
 
 The generated repo is defined by three independent choices:
 - workspace preset: `research` or `prototype`
-- code layout: `package` or `script`
+- code layout: `package` or `flat`
 - docs template: `standard`, `vibe`, or `none`
 
 This keeps repo structure, Python packaging, and workflow docs independent.
@@ -72,12 +72,12 @@ research-repo init ./myproj \
   --build-backend hatchling
 ```
 
-Generate a minimal prototype script:
+Generate a minimal prototype in flat layout:
 
 ```bash
 research-repo init ./scratch \
   --workspace-preset prototype \
-  --code-layout script \
+  --code-layout flat \
   --docs-template none \
   --python-version 3.12
 ```

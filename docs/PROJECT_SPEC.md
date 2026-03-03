@@ -43,7 +43,7 @@ Controls how Python code is organized.
 
 Options:
 - `package`
-- `script`
+- `flat`
 
 `package` layout includes:
 - `src/<package_name>/`
@@ -51,7 +51,7 @@ Options:
 - tests skeleton
 - `scripts/run.sh`
 
-`script` layout includes:
+`flat` layout includes:
 - `main.py`
 - minimal `pyproject.toml`
 - `scripts/run.sh`
@@ -163,7 +163,7 @@ Includes:
 - `tests/test_smoke.py`
 - `scripts/run.sh`
 
-### Code layout: `script`
+### Code layout: `flat`
 Includes:
 - `pyproject.toml`
 - `main.py`
@@ -204,7 +204,7 @@ Design rule:
 The refactor is accepted when:
 - users can independently choose workspace preset, code layout, and docs template
 - `package` layouts generate `src/`-based importable projects
-- `script` layouts generate `main.py`-based projects without package assumptions
+- `flat` layouts generate `main.py`-based projects without package assumptions
 - `research` preset includes the research workspace folders regardless of code layout
 - `prototype` preset stays minimal regardless of code layout
 - docs templates can be listed and omitted independently
@@ -214,8 +214,8 @@ The refactor is accepted when:
 
 Covered combinations:
 - `research + package + standard`
-- `research + script + none`
-- `prototype + script + standard`
+- `research + flat + none`
+- `prototype + flat + standard`
 - `prototype + package + none`
 
 Also covered:
@@ -237,7 +237,7 @@ Planned additional coverage:
 
 Defaults:
 - workspace preset: `research`
-- code layout: `package` for `research`, `script` for `prototype`
+- code layout: `package` for `research`, `flat` for `prototype`
 - docs template: `standard`
 - build backend: `hatchling`
 - Python version: `3.12`

@@ -56,7 +56,7 @@ class CLITests(unittest.TestCase):
 
         output = buffer.getvalue()
         self.assertIn("package (default)", output)
-        self.assertIn("script", output)
+        self.assertIn("flat", output)
 
     def test_list_docs_templates_prints_expected_items(self) -> None:
         cli = ResearchRepoCLI()
@@ -135,7 +135,7 @@ class CLITests(unittest.TestCase):
         )
         prompt_text.assert_not_called()
 
-    def test_init_rejects_build_backend_for_script_layout(self) -> None:
+    def test_init_rejects_build_backend_for_flat_layout(self) -> None:
         cli = ResearchRepoCLI()
         stderr = StringIO()
         with self.assertRaises(SystemExit) as exc:
@@ -143,7 +143,7 @@ class CLITests(unittest.TestCase):
                 cli.init(
                     target_path="./demo",
                     workspace_preset="prototype",
-                    code_layout="script",
+                    code_layout="flat",
                     docs_template="none",
                     build_backend="setuptools",
                     project_name="demo",

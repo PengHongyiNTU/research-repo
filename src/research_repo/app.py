@@ -61,7 +61,7 @@ def _package_name(project_name: str) -> str:
 
 
 def default_code_layout_for_workspace(workspace_preset_id: str) -> str:
-    return "package" if workspace_preset_id == "research" else "script"
+    return "package" if workspace_preset_id == "research" else "flat"
 
 
 def _render_component(

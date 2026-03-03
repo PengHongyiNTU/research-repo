@@ -21,7 +21,7 @@ from .errors import ResearchRepoError
 EXAMPLES = """Examples:
   research-repo
   research-repo init ./myproj --workspace-preset research --code-layout package
-  research-repo init ./scratch --workspace-preset prototype --code-layout script --docs-template vibe
+  research-repo init ./scratch --workspace-preset prototype --code-layout flat --docs-template vibe
   research-repo list-workspace-presets
   research-repo list-code-layouts
   research-repo list-docs-templates
@@ -64,7 +64,7 @@ def _display_name(component_id: str, kind: str) -> str:
         },
         "code layout": {
             "package": "Package layout",
-            "script": "Script layout",
+            "flat": "Flat layout",
         },
         "docs template": {
             "standard": "Standard docs",
@@ -405,7 +405,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser(
         "list-code-layouts",
         help="List available code layouts.",
-        description="Show supported Python code layouts, including package and script modes.",
+        description="Show supported Python code layouts, including package and flat modes.",
         epilog="Example:\n  research-repo list-code-layouts",
         formatter_class=HelpFormatter,
     )
@@ -439,8 +439,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Examples:\n"
             "  research-repo init ./myproj --workspace-preset research --code-layout package\n"
-            "  research-repo init ./scratch --workspace-preset prototype --code-layout script --docs-template vibe\n"
-            "  research-repo init ./analysis --workspace-preset research --code-layout script --docs-template none --dry-run\n"
+            "  research-repo init ./scratch --workspace-preset prototype --code-layout flat --docs-template vibe\n"
+            "  research-repo init ./analysis --workspace-preset research --code-layout flat --docs-template none --dry-run\n"
         ),
         formatter_class=HelpFormatter,
     )
@@ -453,7 +453,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     init_parser.add_argument(
         "--code-layout",
-        help="Code layout to apply: package or script.",
+        help="Code layout to apply: package or flat.",
     )
     init_parser.add_argument(
         "--docs-template",

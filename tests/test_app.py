@@ -26,7 +26,7 @@ class InitRepoTests(unittest.TestCase):
     def test_list_code_layouts_contains_expected_items(self) -> None:
         layout_ids = [layout.id for layout in get_code_layout_catalog()]
         self.assertIn("package", layout_ids)
-        self.assertIn("script", layout_ids)
+        self.assertIn("flat", layout_ids)
 
     def test_list_docs_templates_contains_expected_items(self) -> None:
         template_ids = [template.id for template in get_docs_template_catalog()]
@@ -65,16 +65,16 @@ class InitRepoTests(unittest.TestCase):
             self.assertEqual(result.code_layout_id, "package")
             self.assertIn("uv run pytest", result.next_steps)
 
-    def test_research_script_none_combination(self) -> None:
+    def test_research_flat_none_combination(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "research-script"
+            target = Path(tmpdir) / "research-flat"
             result = init_repo(
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="research",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="none",
-                    project_name="research-script",
+                    project_name="research-flat",
                     python_version="3.12",
                 )
             )
@@ -88,16 +88,16 @@ class InitRepoTests(unittest.TestCase):
             self.assertNotIn("uv run pytest", result.next_steps)
             self.assertIn("./scripts/run.sh", result.next_steps)
 
-    def test_prototype_script_standard_combination(self) -> None:
+    def test_prototype_flat_standard_combination(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "prototype-script"
+            target = Path(tmpdir) / "prototype-flat"
             init_repo(
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="prototype",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="standard",
-                    project_name="prototype-script",
+                    project_name="prototype-flat",
                     python_version="3.12",
                 )
             )
@@ -109,14 +109,14 @@ class InitRepoTests(unittest.TestCase):
             self.assertFalse((target / "data").exists())
             self.assertFalse((target / "src").exists())
 
-    def test_prototype_script_vibe_combination_uses_vibe_docs(self) -> None:
+    def test_prototype_flat_vibe_combination_uses_vibe_docs(self) -> None:
         with TemporaryDirectory() as tmpdir:
             target = Path(tmpdir) / "prototype-vibe"
             init_repo(
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="prototype",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="vibe",
                     project_name="prototype-vibe",
                     python_version="3.12",
@@ -153,16 +153,16 @@ class InitRepoTests(unittest.TestCase):
             self.assertIn('build-backend = "setuptools.build_meta"', pyproject_text)
             self.assertEqual(result.build_backend, "setuptools")
 
-    def test_script_layout_puts_notebook_deps_in_default_dependencies(self) -> None:
+    def test_flat_layout_puts_notebook_deps_in_default_dependencies(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "prototype-script-deps"
+            target = Path(tmpdir) / "prototype-flat-deps"
             init_repo(
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="prototype",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="none",
-                    project_name="prototype-script-deps",
+                    project_name="prototype-flat-deps",
                     python_version="3.12",
                 )
             )
@@ -188,17 +188,17 @@ class InitRepoTests(unittest.TestCase):
                     )
                 )
 
-    def test_build_backend_not_allowed_for_script_layout(self) -> None:
+    def test_build_backend_not_allowed_for_flat_layout(self) -> None:
         with TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir) / "invalid-script"
+            target = Path(tmpdir) / "invalid-flat"
             with self.assertRaises(ValueError):
                 init_repo(
                     InitOptions(
                         target_path=target,
                         workspace_preset_id="prototype",
-                        code_layout_id="script",
+                        code_layout_id="flat",
                         docs_template_id="none",
-                        project_name="invalid-script",
+                        project_name="invalid-flat",
                         python_version="3.12",
                         build_backend="setuptools",
                     )
@@ -230,7 +230,7 @@ class InitRepoTests(unittest.TestCase):
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="research",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="none",
                     template_source="https://github.com/example/workspace-template.git",
                     project_name="remote",
@@ -251,7 +251,7 @@ class InitRepoTests(unittest.TestCase):
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="prototype",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="none",
                     project_name="dry-run",
                     python_version="3.12",
@@ -268,7 +268,7 @@ class InitRepoTests(unittest.TestCase):
                 InitOptions(
                     target_path=target,
                     workspace_preset_id="prototype",
-                    code_layout_id="script",
+                    code_layout_id="flat",
                     docs_template_id="none",
                     project_name="full-path",
                     python_version="3.12",

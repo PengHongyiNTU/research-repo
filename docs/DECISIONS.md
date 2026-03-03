@@ -36,17 +36,17 @@ Status: Active
 ## 7) Scaffold choices are split into three axes
 - Decision: separate scaffold selection into workspace preset, code layout, and docs template.
 - Rationale: these are different concerns and should not be conflated in a single template choice.
-- Consequence: `research` no longer implicitly means `package`, and `prototype` no longer implicitly means `script`.
+- Consequence: `research` no longer implicitly means `package`, and `prototype` no longer implicitly means `flat`.
 
 ## 8) Workspace preset defines repo structure, not Python packaging
 - Decision: `research` and `prototype` are workspace presets.
 - Rationale: folders like `data/`, `experiments/`, `scripts/`, and `artifacts/` are useful independently of whether code is packaged.
-- Consequence: both presets are composable with both `package` and `script` layouts.
+- Consequence: both presets are composable with both `package` and `flat` layouts.
 
 ## 9) Code layout is an explicit user choice
-- Decision: support `package` and `script` layouts directly.
-- Rationale: putting code in `src/` without packaging assumptions causes import confusion; script projects should stay simple.
-- Consequence: `package` uses `src/<package_name>/`; `script` uses `main.py` and no package build assumptions.
+- Decision: support `package` and `flat` layouts directly.
+- Rationale: putting code in `src/` without packaging assumptions causes import confusion; flat projects should stay simple.
+- Consequence: `package` uses `src/<package_name>/`; `flat` uses `main.py` at the repo root and no package build assumptions.
 
 ## 10) Docs overlays are separated from the base scaffold
 - Decision: workflow/spec docs are selected through a `docs template` axis with `none`, `standard`, and `vibe`.
